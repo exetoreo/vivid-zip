@@ -1,0 +1,38 @@
+name: Post release to Discord
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "post = announce the latest release again, summary = post a fresh downloads summary message"
+        default: summary
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Notify Discord
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_CHANGELOG_WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+          DISCORD_DOWNLOADS_WEBHOOK: ${{ secrets.DISCORD_DOWNLOADS_WEBHOOK }}
+          DOWNLOADS_MESSAGE_ID: ${{ vars.DOWNLOADS_MESSAGE_ID }}
+          UPDATES_ROLE_ID: ${{ vars.UPDATES_ROLE_ID }}
+          CUSTOMER_ROLE_ID: ${{ vars.CUSTOMER_ROLE_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "summary" ]; then
+            node .github/scripts/notify-discord.mjs --summary
+          else
+            node .github/scripts/notify-discord.mjs
+          fi
