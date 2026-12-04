@@ -15,6 +15,8 @@ const PRODUCTS = {
   optimizer: { name: 'VividOptimizer', emoji: '⚡', file: 'VividOptimizerSetup.exe', color: 0x22c55e },
   sniffer:   { name: 'VividSniffer',   emoji: '📡', file: 'VividSnifferSetup.exe',   color: 0x3b82f6 },
   clicker:   { name: 'VividClicker',   emoji: '🖱', file: 'VividClickerSetup.exe',   color: 0xec4899 },
+  // free: the public changelog post carries the download link too
+  upscale:   { name: 'Vivid Upscale',  emoji: '🔍', file: 'VividUpscaleSetup.exe',   color: 0xf59e0b, free: true },
 };
 
 const env = (k) => (process.env[k] || '').trim();
@@ -99,7 +101,9 @@ async function main() {
     content: changelogRole ? `<@&${changelogRole}>` : undefined,
     embeds: [{
       title: `${p.emoji} ${p.name} ${t.version} is out`,
-      description: `${notes}\n\nCustomers: grab it in the downloads channel. Product page: ${SITE}/tools/${t.slug}`,
+      description: p.free
+        ? `${notes}\n\n**[⬇ Download ${p.name} ${t.version} (free)](${RAW}/${p.file})**\nProduct page: ${SITE}/tools/${t.slug}`
+        : `${notes}\n\nCustomers: grab it in the downloads channel. Product page: ${SITE}/tools/${t.slug}`,
       color: p.color,
       timestamp: new Date().toISOString(),
     }],
