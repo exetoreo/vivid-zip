@@ -129,8 +129,32 @@ async function main() {
   }
 }
 
+// `node notify-discord.mjs --announce` posts ANNOUNCE_TITLE / ANNOUNCE_MESSAGE (and optional ANNOUNCE_IMAGE)
+// to the public changelog channel only. For teasers and news that have no download.
+async function announce() {
+  const title = clip(env('ANNOUNCE_TITLE'), 250);
+  const text = clip(env('ANNOUNCE_MESSAGE').replace(/\\n/g, '\n'), 4000); // literal "\n" typed in the form -> new line
+  if (!title || !text) throw new Error('announce needs a title and a message');
+  const role = env('UPDATES_ROLE_ID');
+  const image = env('ANNOUNCE_IMAGE');
+  await hook(env('DISCORD_CHANGELOG_WEBHOOK'), 'POST', {
+    content: role ? `<@&${role}>` : undefined,
+    embeds: [{
+      title,
+      description: text,
+      color: 0x8b5cf6,
+      image: /^https:\/\//.test(image) ? { url: image } : undefined,
+      timestamp: new Date().toISOString(),
+    }],
+    allowed_mentions: { roles: role ? [role] : [] },
+  });
+  console.log('Posted announcement.');
+}
+
 // `node notify-discord.mjs --summary` posts a fresh summary message and prints its id (one-time setup).
-if (process.argv.includes('--summary')) {
+if (process.argv.includes('--announce')) {
+  await announce();
+} else if (process.argv.includes('--summary')) {
   const msg = await hook(env('DISCORD_DOWNLOADS_WEBHOOK'), 'POST', summaryMessage(await latestVersions()), '?wait=true');
   console.log(`DOWNLOADS_MESSAGE_ID=${msg.id}`);
 } else {

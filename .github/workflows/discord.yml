@@ -6,8 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "post = announce the latest release again, summary = post a fresh downloads summary message"
+        description: "post = announce the latest release again, summary = post a fresh downloads summary message, announce = post title/message to #changelog only (no download link)"
         default: summary
+      title:
+        description: "announce mode: embed title"
+        required: false
+      message:
+        description: "announce mode: embed text (type \n for a new line)"
+        required: false
+      image:
+        description: "announce mode: optional image URL"
+        required: false
 
 permissions:
   contents: read
@@ -30,9 +39,14 @@ jobs:
           DOWNLOADS_MESSAGE_ID: ${{ vars.DOWNLOADS_MESSAGE_ID }}
           UPDATES_ROLE_ID: ${{ vars.UPDATES_ROLE_ID }}
           CUSTOMER_ROLE_ID: ${{ vars.CUSTOMER_ROLE_ID }}
+          ANNOUNCE_TITLE: ${{ inputs.title }}
+          ANNOUNCE_MESSAGE: ${{ inputs.message }}
+          ANNOUNCE_IMAGE: ${{ inputs.image }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "summary" ]; then
             node .github/scripts/notify-discord.mjs --summary
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "announce" ]; then
+            node .github/scripts/notify-discord.mjs --announce
           else
             node .github/scripts/notify-discord.mjs
           fi
