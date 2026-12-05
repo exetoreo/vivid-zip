@@ -17,6 +17,9 @@ on:
       image:
         description: "announce mode: optional image URL"
         required: false
+      tag:
+        description: "post mode: release tag to post (blank = latest release)"
+        required: false
 
 permissions:
   contents: read
@@ -42,6 +45,7 @@ jobs:
           ANNOUNCE_TITLE: ${{ inputs.title }}
           ANNOUNCE_MESSAGE: ${{ inputs.message }}
           ANNOUNCE_IMAGE: ${{ inputs.image }}
+          TAG: ${{ inputs.tag }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "summary" ]; then
             node .github/scripts/notify-discord.mjs --summary

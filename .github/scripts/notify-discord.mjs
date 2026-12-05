@@ -17,6 +17,7 @@ const PRODUCTS = {
   clicker:   { name: 'VividClicker',   emoji: '🖱', file: 'VividClickerSetup.exe',   color: 0xec4899 },
   // free: the public changelog post carries the download link too
   upscale:   { name: 'Vivid Upscale',  emoji: '🔍', file: 'VividUpscaleSetup.exe',   color: 0xf59e0b, free: true },
+  hub:       { name: 'Vivid Hub',      emoji: '🧩', file: 'VividHubSetup.exe',       color: 0xa855f7, free: true },
 };
 
 const env = (k) => (process.env[k] || '').trim();
@@ -89,7 +90,9 @@ function summaryMessage(latest) {
 
 async function main() {
   const event = JSON.parse(readFileSync(env('GITHUB_EVENT_PATH'), 'utf8'));
-  const rel = event.release || (await gh('/releases?per_page=1'))[0] || {};
+  const rel = event.release
+    || (env('TAG') ? await gh(`/releases/tags/${encodeURIComponent(env('TAG'))}`) : (await gh('/releases?per_page=1'))[0])
+    || {};
   const tag = rel.tag_name || env('TAG');
   const t = parseTag(tag);
   if (!t) { console.log(`Tag "${tag}" is not a product release; nothing to post.`); return; }
