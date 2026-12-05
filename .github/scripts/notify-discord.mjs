@@ -15,6 +15,7 @@ const PRODUCTS = {
   optimizer: { name: 'VividOptimizer', emoji: '⚡', file: 'VividOptimizerSetup.exe', color: 0x22c55e },
   sniffer:   { name: 'VividSniffer',   emoji: '📡', file: 'VividSnifferSetup.exe',   color: 0x3b82f6 },
   clicker:   { name: 'VividClicker',   emoji: '🖱', file: 'VividClickerSetup.exe',   color: 0xec4899 },
+  guard:     { name: 'VividGuard',     emoji: '🛡', file: 'VividGuardSetup.exe',     color: 0x14b8a6 },
   // free: the public changelog post carries the download link too
   upscale:   { name: 'Vivid Upscale',  emoji: '🔍', file: 'VividUpscaleSetup.exe',   color: 0xf59e0b, free: true },
   hub:       { name: 'Vivid Hub',      emoji: '🧩', file: 'VividHubSetup.exe',       color: 0xa855f7, free: true },
